@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEST402 Token Sale</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: radial-gradient(1000px 480px at 50% -10%, rgba(255,206,84,0.18), rgba(255,206,84,0) 60%), #0a0a0a;
+            min-height: 100vh;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e6e8ee;
+        }
+        
+        .container {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,206,84,0.18);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,206,84,0.08);
+            max-width: 560px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #ffde55;
+            font-size: 2.1em;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        
+        .header .subtitle {
+            color: #e6e0c7;
+            font-size: 0.98em;
+        }
+        
+        .token-info {
+            background: rgba(255,206,84,0.06);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+            border: 1px solid rgba(255,206,84,0.22);
+        }
+        
+        .token-info h3 {
+            color: #ffea91;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+            font-weight: 700;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            padding: 5px 0;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #f0d479;
+            min-width: 128px;
+        }
+        
+        .info-value {
+            color: #fff4c6;
+            word-break: break-all;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h3 {
+            color: #ffe379;
+            margin-bottom: 14px;
+            font-size: 1.12em;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ffd54a 0%, #ffb300 100%);
+            color: white;
+            border: none;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 211, 77, 0.35);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(255,206,84,0.18);
+            background: rgba(255,206,84,0.05);
+            color: #fff7d1;
+            border-radius: 10px;
+            font-size: 1.05em;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #ffd54a;
+            box-shadow: 0 0 0 3px rgba(255,213,74,0.2);
+        }
+        
+        .status {
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 16px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .status.success {
+            background: rgba(255,213,74,0.14);
+            color: #ffd54a;
+            border: 1px solid rgba(255,213,74,0.4);
+        }
+        
+        .status.error {
+            background: rgba(231,76,60,0.12);
+            color: #ff6b6b;
+            border: 1px solid rgba(231,76,60,0.35);
+        }
+        
+        .status.loading {
+            background: rgba(255,213,74,0.12);
+            color: #ffd54a;
+            border: 1px solid rgba(255,213,74,0.35);
+        }
+        
+        .status.info {
+            background: rgba(255,206,84,0.12);
+            color: #ffde75;
+            border: 1px solid rgba(255,206,84,0.35);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .transaction-details {
+            background: rgba(255,206,84,0.06);
+            border: 1px solid rgba(255,206,84,0.18);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 14px;
+            font-size: 0.92em;
+        }
+        
+        .transaction-details div {
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+        
+        .warning {
+            background: rgba(255,213,74,0.14);
+            border: 1px solid rgba(255,213,74,0.4);
+            color: #ffd54a;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .usd1-status {
+            background: rgba(255,206,84,0.1);
+            border: 1px solid rgba(255,206,84,0.35);
+            color: #ffde75;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .ghost-btn {
+            background: rgba(255,213,74,0.06);
+            border: 1px solid rgba(255,213,74,0.25);
+            color: #ffe082;
+        }
+
+        .tx-link {
+            color: #ffd54a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪙 TEST402</h1>
+            <p class="subtitle">Token Sale Platform</p>
+        </div>
+        
+        <div class="token-info">
+            <h3>📊 Token Information</h3>
+            <div class="info-item">
+                <span class="info-label">Token:</span>
+                <span class="info-value">TestB402 (TEST402)</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Price:</span>
+                <span class="info-value">100 TEST402 = 0.01 USD1</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Network:</span>
+                <span class="info-value">BSC Mainnet</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Recipient:</span>
+                <span id="recipientAddress" class="info-value">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Relayer:</span>
+                <span id="relayerAddress" class="info-value">-</span>
+            </div>
+        </div>
+        
+        <div class="warning">
+            ⚠️ <strong>Important:</strong> Make sure you are on BSC Mainnet and have USD1 balance.
+        </div>
+
+        <!-- Wallet Connection Section -->
+        <div class="section">
+            <h3>🔗 1. Connect Wallet</h3>
+            <button id="connectWallet">Connect MetaMask</button>
+            <div id="walletInfo" class="hidden">
+                <div class="token-info">
+                    <div class="info-item">
+                        <span class="info-label">Connected:</span>
+                        <span id="walletAddress" class="info-value"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BNB Balance:</span>
+                        <span id="bnbBalance" class="info-value">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- USD1 Approval Section -->
+        <div class="section">
+            <h3>🔐 2. Approval (not required)</h3>
+            <button id="approveUSD1Btn" disabled style="display:none">Approve USD1 for Payment</button>
+            <button id="checkUSD1Btn" disabled>Check USD1 Status</button>
+            <div id="usd1Status" class="usd1-status hidden">
+                <div class="info-item">
+                    <span class="info-label">USD1 Balance:</span>
+                    <span id="usd1Balance" class="info-value">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Payment Allowance:</span>
+                    <span id="usd1Allowance" class="info-value">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Note:</span>
+                    <span class="info-value">Approval is not needed for gasless settlement.</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment Section -->
+        <div class="section">
+            <h3>💳 3. Buy TEST402 Tokens</h3>
+            <div class="quick-amounts">
+                <button type="button" class="ghost-btn" data-amt="0.1">10 USD1</button>
+                <button type="button" class="ghost-btn" data-amt="0.5">50 USD1</button>
+                <button type="button" class="ghost-btn" data-amt="1">100 USD1</button>
+            </div>
+            <div class="input-group">
+                <label for="usd1Amount">USD1 Amount to Pay:</label>
+                <input type="number" id="usd1Amount" value="0.01" min="0.01" max="10" step="0.01" placeholder="0.01">
+            </div>
+            <button id="buyTokens" disabled>Buy Now</button>
+            <div class="info-item">
+                <span class="info-label">You'll receive:</span>
+                <span id="tokensToReceive" class="info-value">100 TEST402</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Your USD1:</span>
+                <span id="yourUsd1" class="info-value">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Required:</span>
+                <span id="requiredUsd1" class="info-value">0.01 USD1</span>
+            </div>
+        </div>
+        
+        <!-- Status Section -->
+        <div class="section">
+            <h3>📈 4. Transaction Status</h3>
+            <div id="statusMessage" class="status info">
+                Connect your wallet to start...
+            </div>
+            <div id="transactionDetails" class="transaction-details hidden">
+                <!-- Transaction details will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            BACKEND_URL: 'https://b420-test.onrender.com',
+            TOKEN_PRICE: 100, // 100 TEST402 per 0.01 USD1
+            USD1_ADDRESS: '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d',
+            RELAYER_CONTRACT: '0xE1C2830d5DDd6B49E9c46EbE03a98Cb44CD8eA5a', // Tetap perlu untuk EIP-712
+            SELLER_ADDRESS: '0x50c1ac0BF26E55CB6064820eb4B99B086A6bDFeb'
+        };
+
+        // DOM Elements
+        const connectWalletBtn = document.getElementById('connectWallet');
+        const walletInfo = document.getElementById('walletInfo');
+        const walletAddress = document.getElementById('walletAddress');
+        const bnbBalance = document.getElementById('bnbBalance');
+        const approveUSD1Btn = document.getElementById('approveUSD1Btn');
+        const checkUSD1Btn = document.getElementById('checkUSD1Btn');
+        const usd1Status = document.getElementById('usd1Status');
+        const usd1Balance = document.getElementById('usd1Balance');
+        const usd1Allowance = document.getElementById('usd1Allowance');
+        const usd1AmountInput = document.getElementById('usd1Amount');
+        const buyTokensBtn = document.getElementById('buyTokens');
+        const tokensToReceive = document.getElementById('tokensToReceive');
+        const statusMessage = document.getElementById('statusMessage');
+        const transactionDetails = document.getElementById('transactionDetails');
+        const recipientAddressEl = document.getElementById('recipientAddress');
+        const relayerAddressEl = document.getElementById('relayerAddress');
+        const quickAmountButtons = document.querySelectorAll('.quick-amounts button');
+        const yourUsd1El = document.getElementById('yourUsd1');
+        const requiredUsd1El = document.getElementById('requiredUsd1');
+
+        // State
+        let provider, signer, userAddress;
+
+        // Event Listeners
+        connectWalletBtn.addEventListener('click', connectWallet);
+        // approveUSD1Btn is hidden because approval is not required for EIP-3009 flow
+        checkUSD1Btn.addEventListener('click', checkUSD1Status);
+        buyTokensBtn.addEventListener('click', buyTokens);
+        usd1AmountInput.addEventListener('input', updateTokensCalculation);
+        quickAmountButtons.forEach(btn => btn.addEventListener('click', () => {
+            const amt = parseFloat(btn.dataset.amt);
+            if (!isNaN(amt)) {
+                usd1AmountInput.value = amt.toFixed(2);
+                updateTokensCalculation();
+            }
+        }));
+
+        // Update tokens calculation
+        function updateTokensCalculation() {
+            const usd1Amount = parseFloat(usd1AmountInput.value) || 0;
+            const tokens = Math.floor((usd1Amount / 0.01) * CONFIG.TOKEN_PRICE);
+            tokensToReceive.textContent = tokens.toLocaleString() + ' TEST402';
+            requiredUsd1El.textContent = (usd1Amount || 0).toFixed(2) + ' USD1';
+        }
+
+        // Connect Wallet
+        async function connectWallet() {
+            try {
+                updateStatus('Connecting to MetaMask...', 'loading');
+                
+                if (!window.ethereum) {
+                    throw new Error('Please install MetaMask!');
+                }
+
+                provider = new ethers.BrowserProvider(window.ethereum);
+                await provider.send('eth_requestAccounts', []);
+                signer = provider.getSigner();
+                userAddress = await signer.getAddress();
+
+                // Update UI
+                const shortAddress = userAddress.substring(0, 6) + '...' + userAddress.substring(38);
+                walletAddress.textContent = shortAddress;
+                walletInfo.classList.remove('hidden');
+                connectWalletBtn.textContent = '✅ Connected';
+                connectWalletBtn.disabled = true;
+                // approveUSD1Btn remains hidden
+                checkUSD1Btn.disabled = false;
+                buyTokensBtn.disabled = false;
+
+                // Get balances
+                await getBNBBalance();
+                await checkNetwork();
+                await checkUSD1Status();
+
+                updateStatus('Wallet connected successfully!', 'success');
+
+            } catch (error) {
+                console.error('Wallet connection error:', error);
+                updateStatus('Connection failed: ' + error.message, 'error');
+            }
+        }
+
+        // Get BNB Balance
+        async function getBNBBalance() {
+            try {
+                const balance = await provider.getBalance(userAddress);
+                const balanceInBNB = ethers.formatEther(balance);
+                bnbBalance.textContent = parseFloat(balanceInBNB).toFixed(4) + ' BNB';
+            } catch (error) {
+                console.error('Balance check error:', error);
+                bnbBalance.textContent = 'Error';
+            }
+        }
+
+        // Check Network
+        async function checkNetwork() {
+            try {
+                const network = await provider.getNetwork();
+                if (network.chainId !== 56) { // BSC Mainnet
+                    updateStatus('Please switch to BSC Mainnet', 'error');
+                    return false;
+                }
+                return true;
+            } catch (error) {
+                console.error('Network check error:', error);
+                return false;
+            }
+        }
+
+        // Check USD1 Status
+        async function checkUSD1Status() {
+            try {
+                const usd1Contract = new ethers.Contract(CONFIG.USD1_ADDRESS, [
+                    'function balanceOf(address) view returns (uint256)',
+                    'function allowance(address, address) view returns (uint256)',
+                    'function decimals() view returns (uint8)'
+                ], signer);
+
+                const [balance, allowance, decimals] = await Promise.all([
+                    usd1Contract.balanceOf(userAddress),
+                    usd1Contract.allowance(userAddress, CONFIG.RELAYER_CONTRACT), // Allowance untuk relayer
+                    usd1Contract.decimals()
+                ]);
+                
+                const balanceFormatted = parseFloat(ethers.formatUnits(balance, decimals)).toFixed(4);
+                const allowanceFormatted = parseFloat(ethers.formatUnits(allowance, decimals)).toFixed(4);
+                
+                usd1Balance.textContent = balanceFormatted + ' USD1';
+                usd1Allowance.textContent = allowanceFormatted + ' USD1';
+                usd1Status.classList.remove('hidden');
+                yourUsd1El.textContent = balanceFormatted + ' USD1';
+                
+                console.log('💰 USD1 Status:', { balance: balanceFormatted, allowance: allowanceFormatted, decimals });
+                
+                return { balance, allowance, balanceFormatted, allowanceFormatted, decimals };
+            } catch (error) {
+                console.error('USD1 check error:', error);
+                usd1Balance.textContent = 'Error';
+                usd1Allowance.textContent = 'Error';
+                return null;
+            }
+        }
+
+        // Approve USD1 untuk relayer
+        async function approveUSD1() {
+            try {
+                updateStatus('Approving USD1 for payment...', 'loading');
+                approveUSD1Btn.disabled = true;
+                
+                const usd1Contract = new ethers.Contract(CONFIG.USD1_ADDRESS, [
+                    'function approve(address, uint256) returns (bool)'
+                ], signer);
+
+                const approveAmount = ethers.constants.MaxUint256;
+                
+                console.log('🔐 Approving USD1 for relayer:', CONFIG.RELAYER_CONTRACT);
+                
+                const tx = await usd1Contract.approve(CONFIG.RELAYER_CONTRACT, approveAmount);
+                
+                updateStatus('Waiting for approval confirmation...', 'loading');
+                await tx.wait();
+                
+                console.log('✅ USD1 approved successfully!');
+                updateStatus('USD1 approved! You can now make payments.', 'success');
+                
+                await checkUSD1Status();
+                
+            } catch (error) {
+                console.error('❌ Approval failed:', error);
+                updateStatus('Approval failed: ' + error.message, 'error');
+            } finally {
+                approveUSD1Btn.disabled = false;
+            }
+        }
+
+        // Buy Tokens dengan EIP-712 signature yang lengkap
+        async function buyTokens() {
+            const usd1Amount = usd1AmountInput.value;
+            
+            if (!usd1Amount || usd1Amount <= 0) {
+                updateStatus('Please enter a valid USD1 amount', 'error');
+                return;
+            }
+
+            if (!await checkNetwork()) return;
+
+            try {
+                buyTokensBtn.disabled = true;
+                updateStatus('Checking USD1 status...', 'loading');
+
+                const usd1Status = await checkUSD1Status();
+                if (!usd1Status) {
+                    throw new Error('Failed to check USD1 status');
+                }
+
+                const amountInWei = ethers.parseUnits(usd1Amount, usd1Status.decimals);
+                
+                if (usd1Status.balance.lt(amountInWei)) {
+                    throw new Error(`Insufficient USD1 balance. You have ${usd1Status.balanceFormatted} USD1, need ${usd1Amount} USD1`);
+                }
+
+                // Allowance is not required for EIP-3009 flow
+
+                updateStatus('Creating EIP-712 authorization...', 'loading');
+
+                // Buat authorization yang LENGKAP sesuai format B402
+                const authorization = await createAuthorization(amountInWei.toString(), usd1Status.decimals);
+                
+                console.log('📝 Authorization object:', authorization);
+
+                updateStatus('Please sign EIP-712 in MetaMask...', 'loading');
+
+                const signature = await createSignature(authorization);
+                
+                console.log('✍️ Signature created');
+
+                updateStatus('Processing payment...', 'loading');
+
+                const result = await sendToBackend({
+                    authorization: authorization,
+                    signature: signature
+                });
+                
+                if (result.success) {
+                    displaySuccess(result);
+                    await checkUSD1Status();
+                } else {
+                    throw new Error(result.error || 'Payment failed');
+                }
+
+            } catch (error) {
+                console.error('❌ Payment error:', error);
+                
+                if (error.message.includes('user rejected')) {
+                    updateStatus('❌ Transaction cancelled by user', 'error');
+                } else if (error.message.includes('insufficient funds')) {
+                    updateStatus('💸 Insufficient USD1 balance', 'error');
+                } else if (error.message.includes('network')) {
+                    updateStatus('🌐 Wrong network. Please switch to BSC Mainnet', 'error');
+                } else {
+                    updateStatus('Payment failed: ' + error.message, 'error');
+                }
+            } finally {
+                buyTokensBtn.disabled = false;
+                buyTokensBtn.textContent = 'Buy Now';
+            }
+        }
+
+        // Create Authorization yang LENGKAP sesuai backend requirements
+        async function createAuthorization(amountInWei, decimals) {
+            const now = Math.floor(Date.now() / 1000);
+            
+            // Time buffer untuk hindari "Authorization not yet valid"
+            const validAfter = now - 120; // mulai 2 menit yang lalu
+            const validBefore = now + 600; // berlaku 10 menit
+
+            const nonce = ethers.hexlify(ethers.randomBytes(32));
+
+            return {
+                from: userAddress,
+                to: CONFIG.RELAYER_CONTRACT, // ✅ Relayer consumes authorization
+                value: amountInWei,
+                token: CONFIG.USD1_ADDRESS,  // ✅ Token being spent
+                validAfter: validAfter,
+                validBefore: validBefore,
+                nonce: nonce
+            };
+        }
+
+        // Create EIP-712 Signature - Format B402
+        async function createSignature(authorization) {
+            const network = await provider.getNetwork();
+            
+            const domain = {
+                name: 'B402',
+                version: '1',
+                chainId: network.chainId,
+                verifyingContract: CONFIG.RELAYER_CONTRACT // ✅ Relayer verifies and forwards to seller
+            };
+
+            const types = {
+                TransferWithAuthorization: [
+                    { name: 'from', type: 'address' },
+                    { name: 'to', type: 'address' },
+                    { name: 'value', type: 'uint256' },
+                    { name: 'validAfter', type: 'uint256' },
+                    { name: 'validBefore', type: 'uint256' },
+                    { name: 'nonce', type: 'bytes32' }
+                ]
+            };
+
+            const message = {
+                from: authorization.from,
+                to: authorization.to,
+                value: ethers.BigNumber.from(authorization.value),
+                validAfter: ethers.BigNumber.from(authorization.validAfter),
+                validBefore: ethers.BigNumber.from(authorization.validBefore),
+                nonce: authorization.nonce
+            };
+
+            console.log('🔍 EIP-712 Signing Details:', { domain, types, message });
+
+            try {
+                const signature = await signer._signTypedData(domain, types, message);
+                console.log('✅ EIP-712 Signature generated');
+                return signature;
+            } catch (error) {
+                console.error('❌ EIP-712 Signing error:', error);
+                throw new Error('Failed to sign EIP-712: ' + error.message);
+            }
+        }
+
+        // Send to Backend
+        async function sendToBackend(payload) {
+            console.log('🔗 Sending to backend...');
+            console.log('📦 Payload:', JSON.stringify(payload, null, 2));
+
+            const response = await fetch(CONFIG.BACKEND_URL + '/accept-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            console.log('📡 Backend response status:', response.status);
+
+            let data;
+            try {
+                data = await response.json();
+            } catch (e) {
+                console.error('❌ Backend response parse error:', e);
+                throw new Error('Invalid server response');
+            }
+
+            if (!response.ok || data?.success === false) {
+                console.error('❌ Backend error response:', data);
+                throw new Error(data?.error || 'Server error');
+            }
+
+            console.log('✅ Backend response success:', data);
+            return data;
+        }
+
+        // Display Success
+        function displaySuccess(result) {
+            updateStatus('✅ Payment successful! Tokens will arrive shortly.', 'success');
+            
+            let details = `
+                <div><strong>💰 Amount Paid:</strong> ${result.payment?.amount || 'Unknown'}</div>
+                <div><strong>🎁 Tokens Earned:</strong> ${result.tokensEarned || 'Unknown'}</div>
+            `;
+            
+            if (result.payment?.transaction) {
+                details += `<div><strong>🔗 Transaction:</strong> <a href="https://bscscan.com/tx/${result.payment.transaction}" target="_blank" class="tx-link">View on BscScan</a></div>`;
+            }
+            
+            details += `<div><strong>📝 Note:</strong> ${result.note || 'Tokens will be distributed to your wallet!'}</div>`;
+            
+            transactionDetails.innerHTML = details;
+            transactionDetails.classList.remove('hidden');
+        }
+
+        // Update Status
+        function updateStatus(message, type = 'info') {
+            statusMessage.textContent = message;
+            statusMessage.className = `status ${type}`;
+        }
+
+        // Initialize
+        console.log('🚀 TEST402 Token Sale Frontend Loaded');
+        console.log('🔧 Configuration (frontend v2-recipient-to-seller):', CONFIG);
+        // Show addresses on UI for verification
+        recipientAddressEl.textContent = CONFIG.SELLER_ADDRESS;
+        relayerAddressEl.textContent = CONFIG.RELAYER_CONTRACT;
+        updateTokensCalculation();
+    </script>
+</body>
+</html>
